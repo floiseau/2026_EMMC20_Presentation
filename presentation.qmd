@@ -1,0 +1,525 @@
+---
+title: "Path-Following Methods <br> for Quasi-Static Crack Propagation <br> in Phase-Field Fracture Models"
+subtitle: "European Mechanics of Materials Conferences"
+format:
+  quarto-ensta-revealjs: default
+author:
+  - name: Flavien Loiseau
+    orcid: 0000-0002-6305-7309
+    email: flavien.loiseau@ensta.fr
+    website: floiseau.github.io
+    affiliation: IMSIA, ENSTA, CNRS, EDF, Institut Polytechnique de Paris <br> 91120 Palaiseau, France
+  - name: Véronique Lazarus
+    orcid: https://orcid.org/0000-0003-0081-2650
+    email: veronique.lazarus@ensta.fr
+    corresponding: false
+date: 05-28-2026
+date-format: "MMM DD, YYYY [<br> Florence, Italy]"
+footer: "Path-following -- F. Loiseau"
+resources:
+  - "fonts/CenturyGothic.woff"
+  - "fonts/CenturyGothic.woff2"
+embed-resources: True
+self-contained-math: True
+bibliography: biblio.bib
+callout-appearance: minimal
+callout-icon: false
+scrollable: true
+fig-cap-location: top
+--- 
+
+## test {visibility="hidden"}
+
+<!-- Notations -->
+
+::: {.hidden}
+% Notations
+\newcommand{\xx}{\boldsymbol{x}}
+\newcommand{\dx}{\,\mathrm{d}x}
+\newcommand{\uu}{\boldsymbol{u}}
+\newcommand{\vv}{\boldsymbol{v}}
+\newcommand{\uimp}{\uu_{\mathrm{ctrl}}}
+\newcommand{\uctrl}{\bar{\uu}}
+\newcommand{\ts}{\boldsymbol{t}}
+\newcommand{\timp}{\ts_{\mathrm{ctrl}}}
+\newcommand{\tctrl}{\bar{\ts}}
+\newcommand{\dtau}{\Delta \tau}
+\newcommand{\ela}{\mathbf{E}}
+\newcommand{\eps}{\boldsymbol{\varepsilon}}
+\newcommand{\sig}{\boldsymbol{\sigma}}
+\newcommand{\kopt}{k_{\mathrm{opt}}}
+:::
+
+## Objective
+
+::::{.columns}
+:::{.column}
+#### What we want to simulate
+
+![Crack propagation in a 3D-printed specimen [@zhai_fdm-based_2025]](figures/zhai_2025.svg)
+
+:::
+:::{.column}
+
+<br>
+<br>
+
+#### How to numerical represent the load ?
+
+@triclot_toughening_2024 identified that **force loads** best reproduce the experimental crack tip fields in FEM simulations of CT specimens!
+
+<br> 
+
+#### Outline of the presentation
+
+1. Why force loads are a problem ?
+2. How to circumvent this issues in :
+   <br> &emsp;
+   [a. Linear Elastic Fracture Mechanics (LEFM) ?]{.muted}
+   <br> &emsp;
+   [b. Variational phase-field fracture (PFF) ?]{.muted}
+3. Application : LEFM vs PFF models
+:::
+::::
+
+## Loss of force balance
+
+#### Limitations of incremental load in fracture simulations
+
+::::{.columns}
+:::{.column width=50%}
+![Compact Tension specimen with a secondary crack](figures/figure_ct_with_crack_specimen_punctual_load.svg){fig-align=center width=60%}
+:::
+:::{.column width=50%}
+![Force displacement curve](figures/figure_ct_with_crack_force_displacement_introduction.svg){fig-align=center width=80%}
+:::
+::::
+
+#### In quasi-static phase-field fracture simulations
+
+- Under force load, once the peak force is reached, no further configuration verifies the force balance !
+
+## Load control
+
+#### {{< fa regular lightbulb >}} Idea : Control the load during crack propagation
+
+::::{.columns}
+:::{.column width=50%}
+![Compact Tension specimen with a secondary crack](figures/figure_ct_with_crack_specimen_punctual_load.svg){fig-align=center width=60%}
+:::
+:::{.column width=50%}
+![Load factor $\lambda$ to stay at the crack propagation threshold $G=G_c$](figures/figure_ct_with_crack_load_factor_crack_length_introduction.svg){fig-align=center width=80%}
+:::
+::::
+
+
+#### How to control the load in practice ? [/ How to follow the equilibrium path ?]{.muted}
+
+&emsp; a. in Linear Elastic Fracture Mechanics &emsp;&emsp;&emsp;&emsp; b. Variational Phase-Field Fracture models
+
+
+<!--
+
+## Path-following in LEFM - Principle
+
+#### Variational Approach to Fracture [@francfort_revisiting_1998]
+
+The energy minimization principle of Griffith can be written as
+
+$$
+(\uu, \Gamma) = \arg\min_{\substack{\uu' \in \mathcal{U}_{\Gamma} \\ \Gamma' \supseteq \Gamma_0}}
+\underbrace{\mathcal{P}(\uu', \Gamma')}_{\substack{\text{Potential} \\ \text{energy}}} +
+\underbrace{G_c \mathcal{H}(\Gamma')}_{\substack{\text{Fracture} \\ \text{dissipation}}}.
+$$
+
+
+## Path-following in LEFM - Straight crack increment
+
+
+
+For an given crack $\Gamma$ of length $a$, the minimization with respect to crack length $a$ leads to Griffith criterion
+
+$$
+\begin{equation}
+	\begin{cases}
+		G < G_c \implies \dot{a} = 0, \text{ which means that the crack does not propagate,} \\
+		G = G_c \implies \dot{a} \geq 0, \text{ indicating that the crack propagation becomes possible,}
+	\end{cases}
+\end{equation}
+\quad
+\color{grey}{G = \frac{\partial \mathcal{P}}{\partial a}}.
+$$
+
+#### 
+TODO equation 7 from the paper !!!
+
+#### Generalized Maximum Energy Release Rate criterion
+
+-->
+
+<!-- where $\displaystyle \mathcal{P}(\uu', \Gamma') = \mathcal{E}(\uu', \Gamma') - \mathcal{W}_{\mathrm{ext}}(\uu')$, and $\mathcal{H}$ is the Hausdorff measure. -->
+
+
+
+
+## Path-following in LEFM - Load control
+
+::::{.columns}
+:::{.column width=75%}
+
+#### Linearity
+
+At fixed crack length, linear elasticity imposes that
+
+:::{.r-stack}
+[displacement $\uu(\xx) \propto$ load factor $\lambda$,]{.alert} <br>
+:::
+
+which implies that the energy release rate [$G \propto \lambda^2$]{.alert}.
+
+<br>
+
+#### Griffith criterion
+
+Energy minimization in a cracked structure leads to
+
+::::{.columns}
+
+:::{.column width=48%}
+
+- $G < G_c \implies$ no crack propagation,
+- $G = G_c \implies$ crack propagation.
+
+:::
+:::{.column width=20%}
+$$
+\color{grey}{G = \frac{\partial \mathcal{P}}{\partial a}}
+$$
+:::
+::::
+
+
+#### {{< fa regular lightbulb >}} Idea
+
+Rather than incrementing the load factor, control it using the Griffith criterion:
+
+$$\lambda^2 \overline{G} = G_c \implies \lambda = \sqrt{G_c / \bar{G}}$$
+
+:::
+
+:::{.column width=25%}
+
+<br>
+
+![](figures/problem_generic_path_following.svg){fig-align="center" width=100%}
+
+:::
+::::
+
+## Path-following in LEFM - Algorithm
+
+<br>
+
+::::{.columns}
+:::{.column width=60%}
+#### {{< fa code >}} Algorithm
+
+For a given crack :
+
+1. Solve the **elastic problem** for $\lambda = 1$
+2. Calculate **crack propagation direction** $\varphi$ <br> using Gmax criterion
+    a. [*Compute the Stress Intensity Factors ($I$-integral)*]{.muted}
+    b. [*Apply @amestoy_crack_1992 formula*]{.muted}
+    c. [*Maximize $\bar{G}^*(\varphi)$* to obtain $\varphi$]{.muted}
+3. Compute the critical **load factor** $\displaystyle \lambda = \sqrt{G_c / \bar{G}^*}$
+4. **Extend the crack** in the mesh by length $\Delta a$ <br> in direction $\varphi$
+
+:::
+:::{.column width=40%}
+![](figures/gcrack_github_card.png){fig-align="center" width=100%}
+
+![](figures/gcrack_qrcode.svg){fig-align="center" width=40%}
+:::
+::::
+
+
+## Towards phase field fracture
+
+<br>
+
+#### Variational approach to fracture [@francfort_revisiting_1998]
+
+The energy minimization principle of Griffith can be written as
+
+:::{.alert}
+$$
+(\uu, \Gamma) = \arg\min_{\substack{\uu' \in \mathcal{U}_{\Gamma} \\ \Gamma' \supseteq \Gamma_0}}
+\underbrace{\mathcal{P}(\uu', \Gamma')}_{\substack{\text{Potential} \\ \text{energy}}} +
+\underbrace{G_c \mathcal{H}(\Gamma')}_{\substack{\text{Fracture} \\ \text{dissipation}}},
+$$
+:::
+
+where $\displaystyle \mathcal{P}(\uu', \Gamma') = \mathcal{E}(\uu', \Gamma') - \mathcal{W}_{\mathrm{ext}}(\uu')$, and $\mathcal{H}$ is the Hausdorff measure.
+
+<br>
+
+#### Adding the path-following constraint
+
+With the path-following constraint, the problem writes
+
+$$
+(\overline{\uu}, \Gamma) = \arg\min_{\substack{\overline{\uu}' \in \overline{\mathcal{U}}_{\Gamma} \\ \Gamma' \supseteq \Gamma_0}}
+{\color{red}\lambda^2} \mathcal{P}(\overline{\uu}', \Gamma') +
+G_c \mathcal{H}(\Gamma'),
+$$
+where [$\lambda$ is such that $\mathcal{H}(\Gamma) - \mathcal{H}(\Gamma_0) = \Delta a$]{.alert}.
+
+## Variational phase-field fracture
+
+<br>
+
+#### Introducing the phase-field [@francfort_revisiting_1998]
+Using a continuous phase field $\alpha$ to represent the discontinuity
+
+:::{.alert}
+$$
+\mathcal{H}_\ell(\alpha) = \frac{1}{c_w} \int_{\Omega} \frac{w(\alpha)}{\ell} + \ell \| \nabla \alpha \|^2 \dx \underset{\ell \to 0}{\to} \mathcal{H}(\Gamma).
+$$
+:::
+
+<br>
+
+#### Updating the path-following constraint
+
+The minimization problem with the path-following constraint becomes
+
+$$
+(\overline{\uu}, \alpha) = \arg\min_{\substack{\overline{\uu}' \in \overline{\mathcal{U}} \\ \alpha' \geq \alpha0}}
+\lambda^2 \mathcal{P}(\overline{\uu}', \alpha') +
+G_c \mathcal{H}_\ell(\alpha) .
+$$
+where $\lambda$ is such that: [$\displaystyle \mathcal{H}_\ell (\alpha) - \mathcal{H}_\ell(\alpha_0) = \Delta a$]{.alert}.
+
+
+## In practice, it is not that easy
+
+This approach has been proposed (in another format) by @singh_fracture-controlled_2016.
+
+<br>
+
+#### {{< fa triangle-exclamation >}} Drawbacks
+
+The path-following constraint
+
+- does not explicitely depend on $\lambda$,
+- further constrains the (non-linear) minimization with respect to crack phase $\alpha$,
+
+leading to important changes to classic solvers.
+
+#### {{< fa regular lightbulb >}} Idea
+Indirectly **control/limit the crack growth** using a path-following constraint
+
+$$
+f(\lambda, \uu, ...) - \Delta \tau = 0,
+$$
+where, ideally, $f(\lambda, \uu, ...) \propto \mathcal{H}(\Gamma)$.
+
+
+## Our choice for the constraint
+
+[Inspired by @chen_numerical_1990]{.muted}
+
+::::{.columns}
+:::{.column width=45%}
+
+Control the maximum strain increment <br> **outside the (already) cracked region**
+
+[Limit strain increment in the new crack portion!]{.alert}
+
+:::
+:::{.column width=55%}
+$$
+\max_{\xx \in \Omega} \left( \color{red}{(1-\alpha_0(\xx)) \Delta\eps(\xx)} : \frac{\eps(\uu_{0}(\xx))}{\|\eps(\uu_{0}(\xx))\|} \right) - \dtau = 0
+$$
+
+:::
+::::
+
+
+![](figures/figure_ct_with_crack_illustration_cmsi_vs_cmsioc.svg){fig-align=center width=90%}
+
+
+## Adaptation of alternate minization
+
+<br>
+
+::::{.columns}
+:::{.column width=60%}
+
+#### {{< fa code >}} Algorithm
+
+During an iteration of alternate minimization :
+
+1. Solve the **elastic problem** for $\lambda = 1 \rightarrow \bar{\uu}(\xx)$
+2. Solve the path-following constraint $\rightarrow \lambda, \uu(\xx)$
+    a. [Nested interval algorithm [@lorentz_new_2004]]{.muted}
+    b. [Rescale the displacement field $\uu(\xx) = \lambda \bar{\uu}(\xx)$]{.muted}
+3. Solve the **phase problem** for $\uu(\xx) \rightarrow \alpha(\xx)$
+4. Check for convergence
+
+:::{.muted}
+**Remark**
+
+*Minimal changes to the solver!*
+:::
+
+:::
+:::{.column width=40%}
+![](figures/fragma_github_card.png){fig-align="center" width=100%}
+
+![](figures/fragma_qrcode.svg){fig-align="center" width=40%}
+:::
+::::
+
+## Results - SENT specimen
+[Convergence with respect to mesh size]{.muted}
+
+::::{.columns}
+:::{.column width=30%}
+![](figures/figure_sent_specimen.svg){fig-align=center width=100%}
+:::
+:::{.column width=40%}
+<br>
+
+:::{.r-stack}
+![](figures/figure_sent_force_displacement_mesh_convergence.svg){fig-align=center width=12cm .fragment .fade-out fragment-index=0}
+
+![](figures/figure_sent_load_factor_crack_length_mesh_convergence.svg){fig-align=center width=12cm .fragment .fade-in fragment-index=0}
+:::
+:::
+
+:::{.column width=30%}
+
+<br>
+<br>
+
+#### Observations 
+
+{{< fa check >}} Snapback is captured <br>
+{{< fa check >}} PFF matches LEFM results
+
+{{< fa magnifying-glass >}} Load factor not affected by <br>&emsp; mesh size^[Observed on all our test cases.]
+
+<br>
+
+:::{.muted}
+[**Note**]{.smallcaps} <br>
+Crack length = $\mathcal{H}_\ell(\alpha)$ for PFF
+:::
+:::
+
+::::
+
+## Results - SENT specimen
+[Numerical aspects]{.muted}
+
+::::{.columns}
+:::{.column}
+
+![](figures/figure_sent_crack_length_load_step_influence_step_size.svg){fig-align=center width=80%}
+
+:::{.r-stack}
+{{< fa magnifying-glass >}} Crack growth per load step $\approx$ constante
+:::
+
+:::
+:::{.column}
+![](figures/figure_sent_am_iter_load_step_influence_step_size.svg){fig-align=center width=82%}
+
+:::{.r-stack}
+{{< fa magnifying-glass >}} Better distribution of the computational cost
+:::
+:::
+::::
+
+
+## Results - CT with secondary crack
+[Numerical $\Gamma$-convergence]{.muted}
+
+::::{.columns}
+:::{.column width=30%}
+<br>
+
+![](figures/figure_ct_with_crack_specimen.svg){fig-align=center width=100%}
+:::
+:::{.column width=40%}
+<br>
+
+:::{.r-stack}
+![](figures/figure_ct_with_crack_force_displacement_gamma_convergence.svg){fig-align=center width=12cm .fragment .fade-out fragment-index=0}
+
+![](figures/figure_ct_with_crack_load_factor_crack_length_gamma_convergence.svg){fig-align=center width=11.5cm .fragment .fade-in fragment-index=0}
+
+:::
+:::
+
+:::{.column width=30%}
+
+<br>
+<br>
+
+#### Observations 
+
+{{< fa check >}} Snapback is captured <br>
+{{< fa check >}} PFF matches LEFM results <br>
+{{< fa check >}} Force boundary conditions
+
+{{< fa magnifying-glass >}} Constant crack growth <br>&emsp; per load step
+<br>
+
+:::{.muted}
+[**Note**]{.smallcaps} <br>
+Crack length = $\mathcal{H}_\ell(\alpha)$ for PFF
+:::
+:::
+
+::::
+
+# Thank you <br> for your attention !
+
+::::{.columns}
+:::{.column .light width=50%}
+<br>
+**F. Loiseau, V. Lazarus**
+
+[flavien.loiseau@ensta.fr](mailto:flavien.loiseau@ensta.fr) <br>
+Find this presentation at [https://floiseau.github.io](https://floiseau.github.io).
+:::
+
+:::{.column width=12%}
+![](figures/qrcode_website.svg){width=100%}
+:::
+
+:::{.column width=35%}
+:::
+::::
+
+::::{.columns}
+:::{.column width=12%}
+![](figures/qrcode_article_path-following.svg){width=100%}
+:::
+:::{.column .light width=83%}
+**More details on this work** <br>
+Loiseau, F., & Lazarus, V. (in press). <br>
+Path-following methods for phase-field simulation of quasi-static crack propagation <br>
+*International Journal of Solids and Structures.*<br>
+[https://10.1016/j.ijsolstr.2026.113974](https://10.1016/j.ijsolstr.2026.113974)
+:::
+::::
+
+
+
+
+## References
+::: {#refs}
+:::
