@@ -26,6 +26,7 @@ callout-appearance: minimal
 callout-icon: false
 scrollable: true
 fig-cap-location: top
+pdf-separate-fragments: true
 --- 
 
 ## test {visibility="hidden"}
@@ -185,7 +186,7 @@ Energy minimization in a cracked structure leads to
 
 ::::{.columns}
 
-:::{.column width=48%}
+:::{.column width=49%}
 
 - $G < G_c \implies$ no crack propagation,
 - $G = G_c \implies$ crack propagation.
